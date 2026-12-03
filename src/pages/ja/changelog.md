@@ -3,8 +3,6 @@ title: '更新履歴'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Shotera リリースノート - 全バージョン（日本語）
-
 **📫 フィードバック**
 
 設定 → について → フィードバックと提案

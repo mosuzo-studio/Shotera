@@ -1,19 +1,15 @@
 ---
-import Layout from '~/layouts/Layout.astro';
 import PageLayoutV3 from '~/layouts/PageLayoutV3.astro';
-import Header from '~/components/v3/Header.astro';
-import Home from '~/components/v3/Home.astro';
-import Footer from '~/components/v3/Footer.astro';
+import ShoteraHome from '~/components/v3/ShoteraHome.astro';
+import ShoteraAbout from '~/components/v3/ShoteraAbout.astro';
+import ShoteraNotFound from '~/components/v3/ShoteraNotFound.astro';
 import Contact from '~/components/v3/Contact.astro';
 import { getV3Copy } from '~/components/v3/copy-intl';
-import LocalizedAbout from '~/components/localization/LocalizedAbout.astro';
 import LocalizedFaq from '~/components/localization/LocalizedFaq.astro';
-import LocalizedPage from '~/components/localization/LocalizedPage.astro';
 import LocalizedVersions from '~/components/localization/LocalizedVersions.astro';
 import { publishedLocales } from '~/i18n/locales';
 import { localizedSiteContent, type LocalizedLocale } from '~/i18n/site-content';
 import { versionsContent } from '~/i18n/versions-content';
-import { getSetupDownloadUrl } from '~/utils/download';
 
 import '~/assets/styles/v3-home.css';
 
@@ -38,25 +34,19 @@ interface Props {
 
 const { locale, path } = Astro.props;
 const content = localizedSiteContent[locale];
-const downloadUrl = await getSetupDownloadUrl();
 const v3 = getV3Copy(locale);
 ---
 
 {
   path === '' ? (
-    /* The homepage leads the v3 migration; the inner pages still render on the
-       previous design until their own pass. */
-    <Layout metadata={{ title: v3.home, ignoreTitleTemplate: true }} language={locale}>
-      <div class="v3">
-        <Header lang={locale} downloadUrl={downloadUrl} />
-        <main>
-          <Home lang={locale} downloadUrl={downloadUrl} />
-        </main>
-        <Footer lang={locale} />
-      </div>
-    </Layout>
+    <PageLayoutV3
+      metadata={{ title: content.metaTitle, description: content.metaDescription, ignoreTitleTemplate: true }}
+      lang={locale}
+    >
+      <ShoteraHome lang={locale} />
+    </PageLayoutV3>
   ) : path === 'about' ? (
-    <LocalizedAbout locale={locale} content={content} />
+    <ShoteraAbout lang={locale} />
   ) : path === 'faq' ? (
     <LocalizedFaq locale={locale} />
   ) : path === 'contact' ? (
@@ -66,6 +56,6 @@ const v3 = getV3Copy(locale);
   ) : path === 'versions' ? (
     <LocalizedVersions locale={locale} content={versionsContent[locale]} />
   ) : (
-    <LocalizedPage locale={locale} path={path} content={content} />
+    <ShoteraNotFound lang={locale} />
   )
 }

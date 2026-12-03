@@ -6,6 +6,7 @@ import { localizedPagePath } from '~/i18n/utils';
 import type { Lang } from '~/i18n/utils';
 import { getV3Copy } from './copy-intl';
 import ShoteraPageHead from './ShoteraPageHead.astro';
+import { localizedRedesignCopy } from './shotera-redesign-intl';
 
 import xiaohongshuLogo from '~/assets/images/brand-xiaohongshu.png';
 
@@ -15,12 +16,13 @@ export interface Props {
 
 const { lang } = Astro.props;
 const c = getV3Copy(lang);
-const refreshed = lang === 'en' || lang === 'zh-cn';
+const intl = lang !== 'en' && lang !== 'zh-cn' ? localizedRedesignCopy[lang] : undefined;
 const qqChannel = {
   key: 'qq',
-  name: lang === 'zh-cn' ? 'QQ 交流群' : 'QQ community group',
+  name: intl?.[8] ?? (lang === 'zh-cn' ? 'QQ 交流群' : 'QQ community group'),
   handle: '418103279',
-  note: lang === 'zh-cn' ? '交流使用经验与功能建议。' : 'Discuss how you use Shotera and share suggestions.',
+  note:
+    intl?.[9] ?? (lang === 'zh-cn' ? '交流使用经验与功能建议。' : 'Discuss how you use Shotera and share suggestions.'),
   icon: 'tabler:messages',
   href: 'https://qm.qq.com/q/ff0xkauRdm',
   tint: '#cbece2',
@@ -53,19 +55,9 @@ const mailHref = (href: string) => {
 };
 ---
 
-{refreshed && <ShoteraPageHead title={c.contact.title} description={c.contact.lead} />}
-<section class:list={['v3-contact', refreshed ? 'shotera-page-body' : 'v3-section']}>
+<ShoteraPageHead title={c.contact.title} description={c.contact.lead} />
+<section class="v3-contact shotera-page-body">
   <div class="v3-wrap">
-    {
-      !refreshed && (
-        <div class="v3-contact-head">
-          <div class="v3-eyebrow">{c.contact.eyebrow}</div>
-          <h1 class="v3-h1">{c.contact.title}</h1>
-          <p class="v3-lead">{c.contact.lead}</p>
-        </div>
-      )
-    }
-
     {
       c.contact.groups.map((group) => (
         <div class="v3-chgroup">
@@ -74,7 +66,10 @@ const mailHref = (href: string) => {
             <p>{group.note}</p>
           </div>
           <div class="v3-chgrid">
-            {(refreshed && group.key === 'talk' ? [...group.channels, qqChannel] : group.channels).map((channel) => {
+            {(group.key === 'talk' && !group.channels.some((channel) => channel.key === qqChannel.key)
+              ? [...group.channels, qqChannel]
+              : group.channels
+            ).map((channel) => {
               const shot = brandShots[channel.key];
               const chip = shot ? (
                 <span class="v3-chicon is-logo">

@@ -3,8 +3,6 @@ title: 'Aktualizacje'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Informacje o wersjach Shotera — wszystkie wersje (polski)
-
 **📫 Opinie**
 
 Ustawienia → O programie → Opinie i sugestie

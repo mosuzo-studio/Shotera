@@ -3,8 +3,6 @@ title: 'Updates'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Shotera-versie-informatie – alle versies (Nederlands)
-
 **📫 Feedback**
 
 Instellingen → Over → Feedback en suggesties

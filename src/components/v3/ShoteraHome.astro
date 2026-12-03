@@ -1,20 +1,97 @@
 ---
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
-import { localizedPath } from '~/i18n/utils';
+import { localizedPath, type Lang } from '~/i18n/utils';
+import { getV3Copy } from './copy-intl';
+import { snipArcRecommendationCopy } from './sniparc-copy';
+import { localizedRedesignCopy } from './shotera-redesign-intl';
+import { localizedSiteContent } from '~/i18n/site-content';
+import { versionsContent } from '~/i18n/versions-content';
+import { downloadMenuContent } from '~/i18n/download-menu-content';
 import { getHomepageDownloadLinks, getTotalDownloads, RELEASES_URL, STORE_URL } from '~/utils/download';
 import { productBySlug, productHome } from '~/data/studio';
 import { features, heroImage, homeCopy } from './shotera-home-copy';
 
 interface Props {
-  lang: 'en' | 'zh-cn';
+  lang: Lang;
 }
 
 const { lang } = Astro.props;
-const t = (key: keyof typeof homeCopy) => homeCopy[key][lang];
+const copy = getV3Copy(lang);
+const snipArcCopy = snipArcRecommendationCopy[lang];
+const intl = lang !== 'en' && lang !== 'zh-cn' ? lang : undefined;
+const local = intl ? localizedSiteContent[intl] : undefined;
+const labels = intl ? localizedRedesignCopy[intl] : undefined;
+const latest = copy.trust.find((item) => item.value.includes('{downloads}'));
+const strings: Record<keyof typeof homeCopy, string> =
+  intl && local && labels
+    ? {
+        title: local.metaTitle,
+        description: local.metaDescription,
+        platform: labels[0],
+        heading: labels[1],
+        accent: labels[2],
+        intro: labels[3],
+        recommendation: labels[4],
+        learnSnipArc: snipArcCopy.website,
+        installer: copy.download.setup,
+        explore: copy.nav.features,
+        preview: 'Shotera · ' + copy.hero.modes[0].label,
+        compare: copy.nav.versions,
+        features: local.featuresTitle,
+        featureIntro: local.featuresSubtitle,
+        getShotera: 'Shotera · ' + local.labels.download,
+        downloadLead: versionsContent[intl].hero.subtitle,
+        otherFormats: downloadMenuContent[intl].otherFormats,
+        portable: copy.download.portable,
+        store: copy.download.store,
+        allReleases: copy.download.allVersions,
+        githubDownloads: latest?.label ?? 'GitHub',
+        downloadScope: latest?.tip ?? 'GitHub Releases',
+      }
+    : (Object.fromEntries(
+        Object.entries(homeCopy).map(([key, value]) => [key, value[lang === 'zh-cn' ? 'zh-cn' : 'en']])
+      ) as Record<keyof typeof homeCopy, string>);
+const t = (key: keyof typeof homeCopy) => strings[key];
 const [{ urls, tag }, total] = await Promise.all([getHomepageDownloadLinks(), getTotalDownloads()]);
 const versions = localizedPath(lang, '/versions');
 const snipArc = productBySlug('sniparc');
+const snipArcHref = productHome('en', snipArc) + (lang === 'en' ? '' : lang + '/');
+const [capture, scrolling, pin, recording, ai, modes] = copy.features;
+const aiItems = ai.items ?? [];
+const featureCards = features.map((feature, index) => {
+  if (!labels) {
+    const language = lang === 'zh-cn' ? 'zh-cn' : 'en';
+    return {
+      ...feature,
+      title: feature.title[language],
+      summary: feature.summary[language],
+      modes: feature.modes?.[language],
+      tags: feature.tags?.map((tag) => tag[language]),
+    };
+  }
+  const [title, summary] = [
+    [capture.eyebrow, capture.rows[1] ?? capture.lead],
+    [scrolling.eyebrow, scrolling.lead],
+    [copy.modesSection.cards[2].title, recording.rows[1] ?? recording.lead],
+    [copy.modesSection.cards[1].title, pin.lead],
+    [
+      aiItems
+        .slice(2)
+        .map((item) => item.title)
+        .join(' · '),
+      labels[5],
+    ],
+    [ai.eyebrow, labels[6]],
+  ][index];
+  return {
+    ...feature,
+    title,
+    summary,
+    modes: index === 0 ? modes.lead : undefined,
+    tags: index === 0 ? capture.items?.slice(0, 3).map((item) => item.title) : undefined,
+  };
+});
 ---
 
 <section class="shotera-hero" aria-labelledby="shotera-headline">
@@ -22,7 +99,7 @@ const snipArc = productBySlug('sniparc');
     <div class="shotera-next-inner">
       <img src={snipArc.icon} width="32" height="32" alt="" />
       <p><strong>SnipArc</strong><span>{t('recommendation')}</span></p>
-      <a href={productHome(lang, snipArc)}>{t('learnSnipArc')}</a>
+      <a href={snipArcHref}>{t('learnSnipArc')}</a>
     </div>
   </aside>
 
@@ -71,23 +148,23 @@ const snipArc = productBySlug('sniparc');
   </header>
   <div class="shotera-feature-grid">
     {
-      features.map((feature) => (
+      featureCards.map((feature) => (
         <article class="shotera-feature" id={'feature-' + feature.id} data-tone={feature.tone}>
           <div class="shotera-feature-copy">
             <span class="shotera-icon">
               <Icon name={feature.icon} aria-hidden="true" />
             </span>
-            <h3>{feature.title[lang]}</h3>
-            <p>{feature.summary[lang]}</p>
+            <h3>{feature.title}</h3>
+            <p>{feature.summary}</p>
             {feature.modes && (
               <p class="shotera-feature-modes" id="feature-modes">
-                {feature.modes[lang]}
+                {feature.modes}
               </p>
             )}
             {feature.tags && (
               <ul class="shotera-feature-tags">
                 {feature.tags.map((tag) => (
-                  <li>{tag[lang]}</li>
+                  <li>{tag}</li>
                 ))}
               </ul>
             )}

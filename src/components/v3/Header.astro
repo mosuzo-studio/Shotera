@@ -49,16 +49,10 @@ const studioLabel = lang === 'zh-cn' ? '工作室与产品' : 'Studio & products
     </a>
 
     <a class="v3-navlink" href={l('/#features')}>{c.nav.features}</a>
-    <a class="v3-navlink" href={l('/versions')} aria-current={refreshed ? activePage('/versions') : undefined}
-      >{c.nav.versions}</a
-    >
-    <a class="v3-navlink" href={l('/changelog')} aria-current={refreshed ? activePage('/changelog') : undefined}
-      >{c.nav.changelog}</a
-    >
-    <a class="v3-navlink" href={l('/faq')} aria-current={refreshed ? activePage('/faq') : undefined}>{c.nav.faq}</a>
-    <a class="v3-navlink" href={l('/about')} aria-current={refreshed ? activePage('/about') : undefined}
-      >{c.nav.about}</a
-    >
+    <a class="v3-navlink" href={l('/versions')} aria-current={activePage('/versions')}>{c.nav.versions}</a>
+    <a class="v3-navlink" href={l('/changelog')} aria-current={activePage('/changelog')}>{c.nav.changelog}</a>
+    <a class="v3-navlink" href={l('/faq')} aria-current={activePage('/faq')}>{c.nav.faq}</a>
+    <a class="v3-navlink" href={l('/about')} aria-current={activePage('/about')}>{c.nav.about}</a>
 
     {
       refreshed && (
@@ -174,7 +168,7 @@ const studioLabel = lang === 'zh-cn' ? '工作室与产品' : 'Studio & products
           ></path>
         </svg>
       </a>
-      <a class="v3-pill-dark" href={refreshed && downloadUrl === RELEASES_URL ? l('/versions') : downloadUrl}>
+      <a class="v3-pill-dark" href={downloadUrl === RELEASES_URL ? l('/versions') : downloadUrl}>
         {c.nav.cta}
       </a>
 

@@ -3,8 +3,6 @@ title: '업데이트'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Shotera 릴리스 노트 - 모든 버전(한국어)
-
 **📫 피드백**
 
 설정 → 정보 → 피드백 및 제안

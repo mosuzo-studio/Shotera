@@ -3,8 +3,6 @@ title: 'Novedades'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Notas de la versión de Shotera: todas las versiones (español)
-
 **📫 Comentarios**
 
 Ajustes → Acerca de → Comentarios y sugerencias

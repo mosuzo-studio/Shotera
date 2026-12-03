@@ -1,6 +1,7 @@
 ---
 import PageLayoutV3 from '~/layouts/PageLayoutV3.astro';
-import HeroText from '~/components/widgets/HeroText.astro';
+import ShoteraPageHead from '~/components/v3/ShoteraPageHead.astro';
+import { getV3Copy } from '~/components/v3/copy-intl';
 import VersionCompare from '~/components/widgets/VersionCompare.astro';
 import DownloadFormats from '~/components/widgets/DownloadFormats.astro';
 import { getReleaseDownloads } from '~/utils/download';
@@ -15,8 +16,9 @@ interface Props {
 }
 
 const { locale, content } = Astro.props;
-const { urls, liteUrls } = await getReleaseDownloads();
+const { urls, liteUrls, resolved } = await getReleaseDownloads();
 const formats = downloadFormatsContent[locale];
+const fallbackLabel = getV3Copy(locale).download.allVersions;
 const menu = downloadMenuContent[locale];
 
 // Icons belong to the component, not to the copy: they follow the row order.
@@ -29,63 +31,76 @@ const metadata = {
 ---
 
 <PageLayoutV3 metadata={metadata} lang={locale}>
-  <HeroText tagline={content.hero.tagline} title={content.hero.title} subtitle={content.hero.subtitle} />
-
-  <VersionCompare
-    id="compare-editions"
-    title={content.section.title}
-    subtitle={content.section.subtitle}
-    cards={[
-      {
-        title: content.cards.lite.title,
-        tagline: content.cards.lite.tagline,
-        badge: content.cards.lite.badge,
-        description: content.cards.lite.description,
-        cta: { text: content.cards.lite.cta, href: liteUrls.setup, icon: 'tabler:download' },
-        extra: {
-          label: menu.otherFormats,
-          links: [
-            { text: menu.setup, href: liteUrls.setup },
-            { text: menu.portable, href: liteUrls.portable },
-            { text: menu.msi, href: liteUrls.msi },
-          ],
+  <ShoteraPageHead title={content.hero.title} description={content.hero.subtitle} />
+  <div class="shotera-versions">
+    <VersionCompare
+      id="compare-editions"
+      title={content.section.title}
+      subtitle={content.section.subtitle}
+      cards={[
+        {
+          title: content.cards.lite.title,
+          tagline: content.cards.lite.tagline,
+          badge: content.cards.lite.badge,
+          description: content.cards.lite.description,
+          cta: {
+            text: resolved ? content.cards.lite.cta : fallbackLabel,
+            href: liteUrls.setup,
+            icon: 'tabler:download',
+          },
+          extra: resolved
+            ? {
+                label: menu.otherFormats,
+                links: [
+                  { text: menu.setup, href: liteUrls.setup },
+                  { text: menu.portable, href: liteUrls.portable },
+                  { text: menu.msi, href: liteUrls.msi },
+                ],
+              }
+            : undefined,
         },
-      },
-      {
-        title: content.cards.standard.title,
-        tagline: content.cards.standard.tagline,
-        badge: menu.recommended,
-        badgeTone: 'primary' as const,
-        description: content.cards.standard.description,
-        cta: { text: content.cards.standard.cta, href: urls.setup, variant: 'primary' as const, icon: 'tabler:download' },
-        extra: {
-          label: menu.otherFormats,
-          links: [
-            { text: menu.setup, href: urls.setup },
-            { text: menu.portable, href: urls.portable },
-            { text: menu.msi, href: urls.msi },
-          ],
+        {
+          title: content.cards.standard.title,
+          tagline: content.cards.standard.tagline,
+          badge: menu.recommended,
+          badgeTone: 'primary' as const,
+          description: content.cards.standard.description,
+          cta: {
+            text: resolved ? content.cards.standard.cta : fallbackLabel,
+            href: urls.setup,
+            variant: 'primary' as const,
+            icon: 'tabler:download',
+          },
+          extra: resolved
+            ? {
+                label: menu.otherFormats,
+                links: [
+                  { text: menu.setup, href: urls.setup },
+                  { text: menu.portable, href: urls.portable },
+                  { text: menu.msi, href: urls.msi },
+                ],
+              }
+            : undefined,
         },
-      },
-    ]}
-    groups={content.table.groups.map((group) => ({
-      title: group.title,
-      rows: group.rows.map((feature) => ({ feature, support: group.support })),
-    }))}
-    featureHeader={content.table.featureHeader}
-    includedLabel={content.table.includedLabel}
-    excludedLabel={content.table.excludedLabel}
-    note={content.note}
-    footnote={content.footnote}
-  />
+      ]}
+      groups={content.table.groups.map((group) => ({
+        title: group.title,
+        rows: group.rows.map((feature) => ({ feature, support: group.support })),
+      }))}
+      featureHeader={content.table.featureHeader}
+      includedLabel={content.table.includedLabel}
+      excludedLabel={content.table.excludedLabel}
+      footnote={content.footnote}
+    />
 
-  <DownloadFormats
-    id="download-formats"
-    tagline={formats.tagline}
-    title={formats.title}
-    subtitle={formats.subtitle}
-    headers={formats.headers}
-    recommendLabel={formats.recommendLabel}
-    rows={formats.rows.map((row, index) => ({ ...row, icon: formatIcons[index], recommended: index === 0 }))}
-  />
+    <DownloadFormats
+      id="download-formats"
+      tagline={formats.tagline}
+      title={formats.title}
+      subtitle={formats.subtitle}
+      headers={formats.headers}
+      recommendLabel={formats.recommendLabel}
+      rows={formats.rows.map((row, index) => ({ ...row, icon: formatIcons[index], recommended: index === 0 }))}
+    />
+  </div>
 </PageLayoutV3>

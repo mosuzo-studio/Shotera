@@ -3,8 +3,6 @@ title: '更新紀錄'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Shotera 發行說明 - 所有版本（繁體中文）
-
 **📫 意見回饋**
 
 設定 → 關於 → 回饋與建議

@@ -3,8 +3,6 @@ title: 'Atualizações'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Notas de versão do Shotera – todas as versões (português do Brasil)
-
 **📫 Feedback**
 
 Configurações → Sobre → Feedback e sugestões

@@ -3,8 +3,6 @@ title: 'Versions'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Notes de version Shotera – toutes les versions (français)
-
 **📫 Retours**
 
 Paramètres → À propos → Retours et suggestions

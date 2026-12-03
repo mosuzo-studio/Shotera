@@ -3,41 +3,53 @@ import { Image } from 'astro:assets';
 import PageLayout from '~/layouts/PageLayoutV3.astro';
 import ShoteraPageHead from './ShoteraPageHead.astro';
 import WorksWellWith from './WorksWellWith.astro';
-import { localizedPath } from '~/i18n/utils';
+import { localizedPath, type Lang } from '~/i18n/utils';
+import { localizedSiteContent } from '~/i18n/site-content';
+import { localizedRedesignCopy } from './shotera-redesign-intl';
+import { getV3Copy } from './copy-intl';
 import { productBySlug, productHome } from '~/data/studio';
 import { snipArcRecommendationCopy } from './sniparc-copy';
 import overview from '~/assets/images/capture-wide.png';
 
 interface Props {
-  lang: 'en' | 'zh-cn';
+  lang: Lang;
 }
 
 const { lang } = Astro.props;
 const zh = lang === 'zh-cn';
-const title = zh ? '关于 Shotera' : 'About Shotera';
-const description = zh
-  ? 'Shotera 是 Mosuzo Studio 开发的 Windows 截图工具，集截图、标注、贴图和录屏于一体。'
-  : 'Shotera is a Windows screenshot tool by Mosuzo Studio for capture, annotation, Pin to Desktop and screen recording.';
+const intl = lang !== 'en' && lang !== 'zh-cn' ? lang : undefined;
+const local = intl ? localizedSiteContent[intl] : undefined;
+const copy = getV3Copy(lang);
+const title = local?.pages.about[0] ?? (zh ? '关于 Shotera' : 'About Shotera');
+const description = intl
+  ? localizedRedesignCopy[intl][3]
+  : zh
+    ? 'Shotera 是 Mosuzo Studio 开发的 Windows 截图工具，集截图、标注、贴图和录屏于一体。'
+    : 'Shotera is a Windows screenshot tool by Mosuzo Studio for capture, annotation, Pin to Desktop and screen recording.';
 const next = snipArcRecommendationCopy[lang];
 const snipArc = productBySlug('sniparc');
+const snipArcHref = productHome('en', snipArc) + (lang === 'en' ? '' : lang + '/');
 ---
 
 <PageLayout metadata={{ title, description }} lang={lang}>
   <ShoteraPageHead title={title} description={description} />
   <section class="v3-wrap shotera-page-body shotera-about">
     <div>
-      <h2>{zh ? '把操作过程说明白' : 'Show someone what you see'}</h2>
+      <h2>{local?.featuresTitle ?? (zh ? '把操作过程说明白' : 'Show someone what you see')}</h2>
       <p>
         {
-          zh
-            ? '写教程、反馈问题或讨论设计时，一张标清重点的截图比来回解释更直接。用 Shotera 截取画面、圈出细节，或录下完整步骤。'
-            : 'A marked-up screenshot helps when you are writing a guide, reporting a bug, or reviewing a design. Capture the relevant area, call out the details, or record the whole sequence.'
+          local?.featuresSubtitle ??
+            (zh
+              ? '写教程、反馈问题或讨论设计时，一张标清重点的截图比来回解释更直接。用 Shotera 截取画面、圈出细节，或录下完整步骤。'
+              : 'A marked-up screenshot helps when you are writing a guide, reporting a bug, or reviewing a design. Capture the relevant area, call out the details, or record the whole sequence.')
         }
       </p>
       <div class="shotera-actions">
-        <a class="shotera-button" href={localizedPath(lang, '/#features')}>{zh ? '查看功能' : 'Explore features'}</a>
+        <a class="shotera-button" href={localizedPath(lang, '/#features')}
+          >{local?.labels.features ?? (zh ? '查看功能' : 'Explore features')}</a
+        >
         <a class="shotera-button is-secondary" href={localizedPath(lang, '/contact')}
-          >{zh ? '联系我们' : 'Contact us'}</a
+          >{local?.pages.contact[0] ?? (zh ? '联系我们' : 'Contact us')}</a
         >
       </div>
     </div>
@@ -45,15 +57,19 @@ const snipArc = productBySlug('sniparc');
       src={overview}
       width={900}
       format="webp"
-      alt={zh ? 'Shotera 截图界面示意' : 'Shotera screenshot interface preview'}
+      alt={intl
+        ? 'Shotera · ' + copy.hero.modes[0].label
+        : zh
+          ? 'Shotera 截图界面示意'
+          : 'Shotera screenshot interface preview'}
     />
   </section>
   <aside class="v3-wrap shotera-next" aria-label="SnipArc">
     <div class="shotera-next-inner">
       <img src={snipArc.icon} alt="" width="40" height="40" />
       <div><strong>{snipArc.name}</strong><p>{next.description}</p></div>
-      <a class="shotera-button is-secondary" href={productHome(lang, snipArc)}>{next.website}</a>
+      <a class="shotera-button is-secondary" href={snipArcHref}>{next.website}</a>
     </div>
   </aside>
-  <WorksWellWith lang={lang} current="shotera" />
+  {(lang === 'en' || lang === 'zh-cn') && <WorksWellWith lang={lang} current="shotera" />}
 </PageLayout>

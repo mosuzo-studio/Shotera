@@ -13,7 +13,6 @@ export interface Props {
 
 const { frontmatter } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
-const refreshed = lang === 'en' || lang === 'zh-cn';
 
 const metadata: MetaData = {
   title: frontmatter?.title,
@@ -21,19 +20,8 @@ const metadata: MetaData = {
 ---
 
 <PageLayoutV3 metadata={metadata} lang={lang}>
-  {refreshed && frontmatter.title && <ShoteraPageHead title={frontmatter.title} />}
-  <section
-    class={refreshed
-      ? 'v3-wrap shotera-page-body shotera-prose'
-      : 'px-4 py-16 sm:px-6 mx-auto lg:px-8 lg:py-20 max-w-4xl'}
-  >
-    {
-      !refreshed && (
-        <h1 class="font-bold font-heading text-4xl md:text-5xl leading-tighter tracking-tighter">
-          {frontmatter.title}
-        </h1>
-      )
-    }
+  {frontmatter.title && <ShoteraPageHead title={frontmatter.title} />}
+  <section class="v3-wrap shotera-page-body shotera-prose">
     <div
       class="mx-auto prose prose-lg max-w-4xl dark:prose-invert dark:prose-headings:text-slate-300 prose-md prose-headings:font-heading prose-headings:leading-tighter prose-headings:tracking-tighter prose-headings:font-bold prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-img:rounded-md prose-img:shadow-lg mt-8"
     >

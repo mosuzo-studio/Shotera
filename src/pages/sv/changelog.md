@@ -3,8 +3,6 @@ title: 'Uppdateringar'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Shoteras versionsnyheter – alla versioner (svenska)
-
 **📫 Feedback**
 
 Inställningar → Om → Feedback & förslag

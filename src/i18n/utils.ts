@@ -105,7 +105,7 @@ export function switchLocalePath(url: URL, targetLang: Lang): string {
   }
 
   const appPath = '/' + segments.join('/');
-  // The 13 other locales publish neither the legal pages nor an FAQ of their
+  // The 13 other locales do not publish legal pages of their
   // own, so those links fall back to the English ones (the footer does the same).
   return localizedPagePath(targetLang, appPath === '/' ? '/' : appPath);
 }

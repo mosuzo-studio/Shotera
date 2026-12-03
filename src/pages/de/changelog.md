@@ -3,8 +3,6 @@ title: 'Versionshinweise'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Shotera-Versionshinweise – alle Versionen (Deutsch)
-
 **📫 Feedback**
 
 Einstellungen → Über → Feedback & Vorschläge
