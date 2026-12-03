@@ -1,26 +1,5 @@
 ---
-import Layout from '~/layouts/PageLayoutV3.astro';
-import { localizedPath, defaultLang, type Lang } from '~/i18n/utils';
-
-const lang = (Astro.currentLocale ?? defaultLang) as Lang;
-
-const title = `错误 404`;
+import ShoteraNotFound from '~/components/v3/ShoteraNotFound.astro';
 ---
 
-<Layout metadata={{ title }}>
-  <section class="flex items-center h-full p-16">
-    <div class="container flex flex-col items-center justify-center px-5 mx-auto my-8">
-      <div class="max-w-md text-center">
-        <h2 class="mb-8 font-bold text-9xl">
-          <span class="sr-only">错误</span>
-          <span class="text-primary">404</span>
-        </h2>
-        <p class="text-3xl font-semibold md:text-3xl">找不到这个页面。</p>
-        <p class="mt-4 mb-8 text-lg text-muted dark:text-slate-400">
-          它可能已被移动，或者链接已经失效。回到首页继续浏览吧。
-        </p>
-        <a rel="noopener noreferrer" href={localizedPath(lang, '/')} class="btn ml-4">返回首页</a>
-      </div>
-    </div>
-  </section>
-</Layout>
+<ShoteraNotFound lang="zh-cn" />

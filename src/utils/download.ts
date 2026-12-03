@@ -275,6 +275,15 @@ export const getTotalDownloads = (): Promise<number | null> => {
  */
 export const getSetupDownloadUrl = async (): Promise<string> => (await getReleaseDownloads()).urls.setup;
 
+/** Package links for the homepage, with the last published site release as a build-time fallback. */
+export const getHomepageDownloadLinks = async () => {
+  const { resolved, tag, urls } = await getReleaseDownloads();
+  if (resolved && tag) return { tag, urls };
+
+  const fallbackTag = `v${FALLBACK_DISPLAY_VERSION}`;
+  return { tag: fallbackTag, urls: buildUrls(fallbackTag, FALLBACK_DISPLAY_VERSION, ASSET_SUFFIXES) };
+};
+
 /**
  * Latest release version for display, e.g. `7.3.1`.
  *

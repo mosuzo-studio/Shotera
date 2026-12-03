@@ -20,18 +20,20 @@ const l = (path: string, hash?: string) => `${localizedPagePath(lang, path)}${ha
     <div class="v3-footer-cols">
       <div>
         <h4>Shotera</h4>
-        <p class="v3-foot-note" style="margin:0;max-width:280px">{c.footer.blurb}</p>
+        <p class="v3-foot-note" style="margin:0;max-width:280px">
+          {
+            refreshed
+              ? zh
+                ? 'Windows 截图、标注与录屏工具。'
+                : 'Screenshot, annotation and screen recording for Windows.'
+              : c.footer.blurb
+          }
+        </p>
       </div>
       {
         c.footer.cols.map((col, index) => (
           <div>
-            <h4>
-              {refreshed && index === c.footer.cols.length - 1
-                ? zh
-                  ? '工作室'
-                  : 'Studio'
-                : col.title}
-            </h4>
+            <h4>{refreshed && index === c.footer.cols.length - 1 ? (zh ? '工作室' : 'Studio') : col.title}</h4>
             {col.links.map((link) => (
               <a href={l(link.path, link.hash)}>{link.text}</a>
             ))}
@@ -50,7 +52,9 @@ const l = (path: string, hash?: string) => `${localizedPagePath(lang, path)}${ha
     <div class="v3-footer-base">
       <span dir="ltr">{c.footer.rights}</span>
       {c.footer.legal.map((link) => <a href={l(link.path)}>{link.text}</a>)}
-      <span class="v3-sp">{c.footer.system}</span>
+      <span class="v3-sp"
+        >{refreshed ? (zh ? 'Windows · 15 种界面语言' : 'Windows · 15 interface languages') : c.footer.system}</span
+      >
     </div>
   </div>
 </footer>

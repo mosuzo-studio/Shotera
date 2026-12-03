@@ -3,8 +3,6 @@ title: '更新日志'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Shotera 发布说明 - 所有版本（中文）
-
 **📫 反馈入口**
 
 设置 → 关于 → 反馈与建议

@@ -1,0 +1,15 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<header class="shotera-page-head">
+  <div class="v3-wrap">
+    <h1>{title}</h1>
+    {description && <p>{description}</p>}
+  </div>
+</header>

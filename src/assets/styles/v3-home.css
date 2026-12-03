@@ -160,6 +160,14 @@
   cursor: pointer;
 }
 
+.v3-lang-btn::-webkit-details-marker {
+  display: none;
+}
+
+.v3-lang-btn::marker {
+  content: '';
+}
+
 .v3-lang-btn svg {
   width: 15px;
   height: 15px;
@@ -167,7 +175,7 @@
   transition: transform 0.18s ease;
 }
 
-.v3-lang.is-open .v3-lang-btn svg {
+.v3-lang[open] .v3-lang-chevron {
   transform: rotate(180deg);
 }
 
@@ -187,7 +195,14 @@
   box-shadow: 0 24px 48px -24px rgba(16, 24, 40, 0.45);
 }
 
-.v3-lang.is-open .v3-lang-menu {
+.v3-lang-menu::before {
+  position: absolute;
+  inset: -11px 0 auto;
+  height: 11px;
+  content: '';
+}
+
+.v3-lang[open] .v3-lang-menu {
   display: grid;
 }
 

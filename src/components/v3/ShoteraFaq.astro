@@ -1,0 +1,47 @@
+---
+import { localizedPath } from '~/i18n/utils';
+import Layout from '~/layouts/PageLayoutV3.astro';
+import ShoteraPageHead from './ShoteraPageHead.astro';
+
+interface Props {
+  lang: 'en' | 'zh-cn';
+  title: string;
+  description: string;
+  groups: { id: string; label: string; items: { q: string; a: string }[] }[];
+}
+
+const { lang, title, description, groups } = Astro.props;
+const zh = lang === 'zh-cn';
+---
+
+<Layout metadata={{ title, description }} lang={lang}>
+  <ShoteraPageHead title={title} description={description} />
+  <div class="v3-wrap shotera-page-body shotera-faq-grid">
+    <nav class="shotera-faq-nav" aria-label={zh ? '问题分类' : 'Question categories'}>
+      {groups.map((group) => <a href={'#' + group.id}>{group.label}</a>)}
+    </nav>
+    <div>
+      {
+        groups.map((group) => (
+          <section class="shotera-faq-group" id={group.id}>
+            <h2>{group.label}</h2>
+            {group.items.map((item) => (
+              <details>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </section>
+        ))
+      }
+      <div class="shotera-faq-footer shotera-actions">
+        <a class="shotera-button is-secondary" href={localizedPath(lang, '/versions')}
+          >{zh ? '查看版本对比' : 'Compare editions'}</a
+        >
+        <a class="shotera-button is-secondary" href={localizedPath(lang, '/contact')}
+          >{zh ? '联系我们' : 'Contact us'}</a
+        >
+      </div>
+    </div>
+  </div>
+</Layout>

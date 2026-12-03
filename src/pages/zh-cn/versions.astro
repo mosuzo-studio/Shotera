@@ -1,11 +1,11 @@
 ---
 import Layout from '~/layouts/PageLayoutV3.astro';
-import HeroText from '~/components/widgets/HeroText.astro';
+import ShoteraPageHead from '~/components/v3/ShoteraPageHead.astro';
 import VersionCompare from '~/components/widgets/VersionCompare.astro';
 import DownloadFormats from '~/components/widgets/DownloadFormats.astro';
 import { getReleaseDownloads } from '~/utils/download';
 
-const { urls, liteUrls } = await getReleaseDownloads();
+const { urls, liteUrls, resolved } = await getReleaseDownloads();
 
 const metadata = {
   title: '版本对比',
@@ -13,134 +13,146 @@ const metadata = {
 };
 ---
 
-<Layout metadata={metadata}>
-  <HeroText
-    tagline="版本对比"
-    title="Lite 还是标准版？选适合你的那一款"
-    subtitle="两个版本共享同一套截图与绘画标注体验：Lite 版更轻量，标准版补齐 AI、图片翻译、录屏、GIF、二维码 / 条码识别与长截图等能力。"
+<Layout metadata={metadata} lang="zh-cn">
+  <ShoteraPageHead
+    title="下载与版本对比"
+    description="Lite 版适合日常截图、标注和贴图。标准版还提供长截图、录屏、离线 OCR、AI 抠图、AI 擦图和图片翻译。"
   />
+  <div class="shotera-versions">
+    <VersionCompare
+      id="compare-editions"
+      title="两个版本，各有所长"
+      subtitle="Lite 与标准版的全部差异，一眼看清。"
+      cards={[
+        {
+          title: 'Shotera Lite 版',
+          tagline: '轻量精简版',
 
-  <VersionCompare
-    id="compare-editions"
-    title="两个版本，各有所长"
-    subtitle="Lite 与标准版的全部差异，一眼看清。"
-    cards={[
-      {
-        title: 'Shotera Lite 版',
-        tagline: '轻量精简版',
-        badge: '新',
-        description: '轻量精简版本，专注截图与基础绘画标注，不含 AI、录屏与长截图等进阶能力。',
-        cta: { text: '下载 Lite 版', href: liteUrls.setup, icon: 'tabler:download' },
-        extra: {
-          label: '其它格式',
-          links: [
-            { text: '安装版（.exe）', href: liteUrls.setup },
-            { text: '免安装版（.7z）', href: liteUrls.portable },
-            { text: 'MSI 安装包', href: liteUrls.msi },
+          description: '轻量精简版本，专注截图与基础绘画标注，不含 AI、录屏与长截图等进阶能力。',
+          cta: {
+            text: resolved ? '下载 Lite 版' : '查看 GitHub 发布版本',
+            href: liteUrls.setup,
+            icon: 'tabler:download',
+          },
+          extra: resolved
+            ? {
+                label: '其它格式',
+                links: [
+                  { text: '安装版（.exe）', href: liteUrls.setup },
+                  { text: '便携版（.7z）', href: liteUrls.portable },
+                  { text: 'MSI 安装包', href: liteUrls.msi },
+                ],
+              }
+            : undefined,
+        },
+        {
+          title: 'Shotera 标准版',
+          tagline: '完整能力版本',
+
+          badgeTone: 'primary',
+          description: '完整能力版本：AI 抠图、AI 擦图、离线 OCR、图片翻译，以及录屏、GIF、二维码识别与长截图。',
+          cta: {
+            text: resolved ? '下载标准版' : '查看 GitHub 发布版本',
+            href: urls.setup,
+            variant: 'primary',
+            icon: 'tabler:download',
+          },
+          extra: resolved
+            ? {
+                label: '其它格式',
+                links: [
+                  { text: '安装版（.exe）', href: urls.setup },
+                  { text: '便携版（.7z）', href: urls.portable },
+                  { text: 'MSI 安装包', href: urls.msi },
+                ],
+              }
+            : undefined,
+        },
+      ]}
+      groups={[
+        {
+          title: '基础功能 · 两版都有',
+          rows: [
+            { feature: '截图（区域 / 窗口 / 全屏）', support: [true, true] },
+            { feature: '贴图', support: [true, true] },
+            { feature: '独立编辑窗口', support: [true, true] },
           ],
         },
-      },
-      {
-        title: 'Shotera 标准版',
-        tagline: '完整能力版本',
-        badge: '推荐',
-        badgeTone: 'primary',
-        description: '完整能力版本：AI 抠图、擦图、离线 OCR、图片翻译，以及录屏、GIF、二维码 / 条码识别与长截图。',
-        cta: { text: '下载标准版', href: urls.setup, variant: 'primary', icon: 'tabler:download' },
-        extra: {
-          label: '其它格式',
-          links: [
-            { text: '安装版（.exe）', href: urls.setup },
-            { text: '免安装版（.7z）', href: urls.portable },
-            { text: 'MSI 安装包', href: urls.msi },
+        {
+          title: '标注工具 · 两版都有',
+          rows: [
+            { feature: '矩形 / 椭圆', support: [true, true] },
+            { feature: '直线 / 箭头', support: [true, true] },
+            { feature: '画笔', support: [true, true] },
+            { feature: '荧光笔', support: [true, true] },
+            { feature: '马赛克 / 模糊', support: [true, true] },
+            { feature: '文字', support: [true, true] },
+            { feature: '序号', support: [true, true] },
+            { feature: 'Emoji 贴纸', support: [true, true] },
+            { feature: '放大镜', support: [true, true] },
+            { feature: '橡皮擦', support: [true, true] },
           ],
         },
-      },
-    ]}
-    groups={[
-      {
-        title: '基础功能 · 两版都有',
-        rows: [
-          { feature: '截图（区域 / 窗口 / 全屏）', support: [true, true] },
-          { feature: '贴图', support: [true, true] },
-          { feature: '独立编辑窗口', support: [true, true] },
-        ],
-      },
-      {
-        title: '标注工具 · 两版都有',
-        rows: [
-          { feature: '矩形 / 椭圆', support: [true, true] },
-          { feature: '直线 / 箭头', support: [true, true] },
-          { feature: '画笔', support: [true, true] },
-          { feature: '荧光笔', support: [true, true] },
-          { feature: '马赛克 / 模糊', support: [true, true] },
-          { feature: '文字', support: [true, true] },
-          { feature: '序号', support: [true, true] },
-          { feature: '表情贴纸', support: [true, true] },
-          { feature: '放大镜', support: [true, true] },
-          { feature: '橡皮擦', support: [true, true] },
-        ],
-      },
-      {
-        title: 'AI 能力 · 仅标准版',
-        rows: [
-          { feature: 'AI 抠图', support: [false, true] },
-          { feature: 'AI 擦图', support: [false, true] },
-          { feature: '图片翻译（在线）', support: [false, true] },
-          { feature: '离线 OCR（提取文字）', support: [false, true] },
-          { feature: 'AI 能力设置（模型切换、翻译服务）', support: [false, true] },
-        ],
-      },
-      {
-        title: '进阶能力 · 仅标准版',
-        rows: [
-          { feature: '录屏', support: [false, true] },
-          { feature: 'GIF 录制', support: [false, true] },
-          { feature: '二维码 / 条码识别', support: [false, true] },
-          { feature: '长截图', support: [false, true] },
-        ],
-      },
-    ]}
-    featureHeader="能力"
-    includedLabel="包含"
-    excludedLabel="不包含"
-    note="注：Lite 版安装包仅约 17 MB。"
-    footnote="当前还在预发布阶段，两者差异请以最终的真实发布为准。"
-  />
+        {
+          title: 'AI 能力 · 仅标准版',
+          rows: [
+            { feature: 'AI 抠图', support: [false, true] },
+            { feature: 'AI 擦图', support: [false, true] },
+            { feature: '图片翻译（在线）', support: [false, true] },
+            { feature: '离线 OCR（提取文字）', support: [false, true] },
+            { feature: 'AI 能力设置（模型切换、翻译服务）', support: [false, true] },
+          ],
+        },
+        {
+          title: '进阶能力 · 仅标准版',
+          rows: [
+            { feature: '录屏', support: [false, true] },
+            { feature: 'GIF 录制', support: [false, true] },
+            { feature: '二维码识别', support: [false, true] },
+            { feature: '长截图', support: [false, true] },
+          ],
+        },
+      ]}
+      featureHeader="能力"
+      includedLabel="包含"
+      excludedLabel="不包含"
+      footnote="当前还在预发布阶段，两者差异请以最终的真实发布为准。"
+    />
 
-  <DownloadFormats
-    id="download-formats"
-    tagline="下载格式"
-    title="该下载哪个文件？"
-    subtitle="四种格式都是同一个 Shotera，只是安装与更新方式不同。"
-    headers={['格式', '安装与更新', '适合谁']}
-    recommendLabel="推荐"
-    rows={[
-      {
-        icon: 'tabler:download',
-        format: '安装版（.exe）',
-        install: '双击安装，应用内自动更新',
-        bestFor: '大多数人的选择',
-        recommended: true,
-      },
-      {
-        icon: 'tabler:file-zip',
-        format: '免安装版（.7z）',
-        install: '解压即用，应用内自动更新',
-        bestFor: '想放 U 盘随身带',
-      },
-      {
-        icon: 'tabler:package',
-        format: 'MSI 安装包（.msi）',
-        install: '双击或静默安装，应用内自动更新',
-        bestFor: '企业批量部署',
-      },
-      {
-        icon: 'tabler:brand-windows',
-        format: '微软商店版',
-        install: '从商店安装并更新',
-        bestFor: '想省心交给系统',
-      },
-    ]}
-  />
+    <DownloadFormats
+      id="download-formats"
+      tagline="下载格式"
+      title="该下载哪个文件？"
+      subtitle="四种格式都是同一个 Shotera，只是安装与更新方式不同。"
+      headers={['格式', '安装与更新', '适合谁']}
+      recommendLabel="推荐"
+      rows={[
+        {
+          icon: 'tabler:download',
+          format: '安装版（.exe）',
+          install: '双击安装，应用内自动更新',
+          bestFor: '大多数人的选择',
+          recommended: true,
+        },
+        {
+          icon: 'tabler:file-zip',
+          format: '便携版（.7z）',
+          install: '解压即用，应用内自动更新',
+          bestFor: '想放 U 盘随身带',
+        },
+        {
+          icon: 'tabler:package',
+          format: 'MSI 安装包（.msi）',
+          install: '双击或静默安装，应用内自动更新',
+          bestFor: '企业批量部署',
+        },
+        {
+          icon: 'tabler:brand-windows',
+          format: '微软商店版',
+          install: '从商店安装并更新',
+          bestFor: '想省心交给系统',
+        },
+      ]}
+    />
+  </div>
 </Layout>

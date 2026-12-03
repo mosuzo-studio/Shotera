@@ -1,29 +1,16 @@
 ---
-import Layout from '~/layouts/Layout.astro';
-import Header from '~/components/v3/Header.astro';
-import Home from '~/components/v3/Home.astro';
-import Footer from '~/components/v3/Footer.astro';
-import { v3Copy } from '~/components/v3/copy';
-import { getSetupDownloadUrl } from '~/utils/download';
+import PageLayout from '~/layouts/PageLayoutV3.astro';
+import ShoteraHome from '~/components/v3/ShoteraHome.astro';
+import { homeCopy } from '~/components/v3/shotera-home-copy';
 
-import '~/assets/styles/v3-home.css';
-import '~/assets/styles/studio-menu.css';
-
-const lang = 'zh-cn' as const;
+const lang = 'zh-cn';
 const metadata = {
-  title: v3Copy[lang].home,
+  title: 'Shotera | ' + homeCopy.title[lang],
+  description: homeCopy.description[lang],
   ignoreTitleTemplate: true,
 };
-
-const downloadUrl = await getSetupDownloadUrl();
 ---
 
-<Layout metadata={metadata} language={lang}>
-  <div class="v3">
-    <Header lang={lang} downloadUrl={downloadUrl} />
-    <main>
-      <Home lang={lang} downloadUrl={downloadUrl} />
-    </main>
-    <Footer lang={lang} />
-  </div>
-</Layout>
+<PageLayout metadata={metadata} lang={lang}>
+  <ShoteraHome lang={lang} />
+</PageLayout>

@@ -1,11 +1,11 @@
 ---
 import Layout from '~/layouts/PageLayoutV3.astro';
-import HeroText from '~/components/widgets/HeroText.astro';
+import ShoteraPageHead from '~/components/v3/ShoteraPageHead.astro';
 import VersionCompare from '~/components/widgets/VersionCompare.astro';
 import DownloadFormats from '~/components/widgets/DownloadFormats.astro';
 import { getReleaseDownloads } from '~/utils/download';
 
-const { urls, liteUrls } = await getReleaseDownloads();
+const { urls, liteUrls, resolved } = await getReleaseDownloads();
 
 const metadata = {
   title: 'Versions',
@@ -14,136 +14,148 @@ const metadata = {
 };
 ---
 
-<Layout metadata={metadata}>
-  <HeroText
-    tagline="Versions"
-    title="Lite or Standard — pick the build that fits"
-    subtitle="Both editions share the same capture and annotation toolkit. Lite stays lean; Standard adds AI, image translation, screen recording, GIF, QR and barcode recognition and scrolling capture."
+<Layout metadata={metadata} lang="en">
+  <ShoteraPageHead
+    title="Downloads and editions"
+    description="Choose Lite for everyday screenshots, annotation and Pin to Desktop. Standard adds scrolling capture, screen recording, Offline OCR, AI cutout, AI eraser and image translation."
   />
+  <div class="shotera-versions">
+    <VersionCompare
+      id="compare-editions"
+      title="Compare the editions"
+      subtitle="Everything that differs between Lite and Standard, at a glance."
+      cards={[
+        {
+          title: 'Shotera Lite',
+          tagline: 'Lightweight edition',
 
-  <VersionCompare
-    id="compare-editions"
-    title="Compare the editions"
-    subtitle="Everything that differs between Lite and Standard, at a glance."
-    cards={[
-      {
-        title: 'Shotera Lite',
-        tagline: 'Lightweight edition',
-        badge: 'New',
-        description:
-          'A lightweight build for everyday capture and annotation — without AI, screen recording, or scrolling capture.',
-        cta: { text: 'Download Lite', href: liteUrls.setup, icon: 'tabler:download' },
-        extra: {
-          label: 'Other formats',
-          links: [
-            { text: 'Installer (.exe)', href: liteUrls.setup },
-            { text: 'Portable (.7z)', href: liteUrls.portable },
-            { text: 'MSI installer', href: liteUrls.msi },
+          description:
+            'A lightweight build for everyday capture and annotation — without AI, screen recording, or scrolling capture.',
+          cta: {
+            text: resolved ? 'Download Lite' : 'View GitHub releases',
+            href: liteUrls.setup,
+            icon: 'tabler:download',
+          },
+          extra: resolved
+            ? {
+                label: 'Other formats',
+                links: [
+                  { text: 'Installer (.exe)', href: liteUrls.setup },
+                  { text: 'Portable (.7z)', href: liteUrls.portable },
+                  { text: 'MSI installer', href: liteUrls.msi },
+                ],
+              }
+            : undefined,
+        },
+        {
+          title: 'Shotera Standard',
+          tagline: 'Full-featured edition',
+
+          badgeTone: 'primary',
+          description:
+            'Everything in Lite, plus AI cutout, AI eraser, offline OCR, image translation, screen recording, GIF, QR & barcode scanning and scrolling capture.',
+          cta: {
+            text: resolved ? 'Download Standard' : 'View GitHub releases',
+            href: urls.setup,
+            variant: 'primary',
+            icon: 'tabler:download',
+          },
+          extra: resolved
+            ? {
+                label: 'Other formats',
+                links: [
+                  { text: 'Installer (.exe)', href: urls.setup },
+                  { text: 'Portable (.7z)', href: urls.portable },
+                  { text: 'MSI installer', href: urls.msi },
+                ],
+              }
+            : undefined,
+        },
+      ]}
+      groups={[
+        {
+          title: 'Core features · Both editions',
+          rows: [
+            { feature: 'Screenshot (region / window / full screen)', support: [true, true] },
+            { feature: 'Pin to Desktop', support: [true, true] },
+            { feature: 'Standalone editor window', support: [true, true] },
           ],
         },
-      },
-      {
-        title: 'Shotera Standard',
-        tagline: 'Full-featured edition',
-        badge: 'Recommended',
-        badgeTone: 'primary',
-        description:
-          'Everything in Lite, plus AI cutout, AI eraser, offline OCR, image translation, screen recording, GIF, QR and barcode recognition and scrolling capture.',
-        cta: { text: 'Download Standard', href: urls.setup, variant: 'primary', icon: 'tabler:download' },
-        extra: {
-          label: 'Other formats',
-          links: [
-            { text: 'Installer (.exe)', href: urls.setup },
-            { text: 'Portable (.7z)', href: urls.portable },
-            { text: 'MSI installer', href: urls.msi },
+        {
+          title: 'Annotation tools · Both editions',
+          rows: [
+            { feature: 'Rectangle / Ellipse', support: [true, true] },
+            { feature: 'Line / Arrow', support: [true, true] },
+            { feature: 'Pen', support: [true, true] },
+            { feature: 'Highlighter', support: [true, true] },
+            { feature: 'Mosaic / Blur', support: [true, true] },
+            { feature: 'Text', support: [true, true] },
+            { feature: 'Step number', support: [true, true] },
+            { feature: 'Emoji sticker', support: [true, true] },
+            { feature: 'Magnifier', support: [true, true] },
+            { feature: 'Eraser', support: [true, true] },
           ],
         },
-      },
-    ]}
-    groups={[
-      {
-        title: 'Core features · Both editions',
-        rows: [
-          { feature: 'Screenshot (region / window / full screen)', support: [true, true] },
-          { feature: 'Pin to Desktop', support: [true, true] },
-          { feature: 'Standalone editor window', support: [true, true] },
-        ],
-      },
-      {
-        title: 'Annotation tools · Both editions',
-        rows: [
-          { feature: 'Rectangle / Ellipse', support: [true, true] },
-          { feature: 'Line / Arrow', support: [true, true] },
-          { feature: 'Pen', support: [true, true] },
-          { feature: 'Highlighter', support: [true, true] },
-          { feature: 'Mosaic / Blur', support: [true, true] },
-          { feature: 'Text', support: [true, true] },
-          { feature: 'Step number', support: [true, true] },
-          { feature: 'Emoji sticker', support: [true, true] },
-          { feature: 'Magnifier', support: [true, true] },
-          { feature: 'Eraser', support: [true, true] },
-        ],
-      },
-      {
-        title: 'AI features · Standard only',
-        rows: [
-          { feature: 'AI cutout', support: [false, true] },
-          { feature: 'AI eraser', support: [false, true] },
-          { feature: 'Image translation (online)', support: [false, true] },
-          { feature: 'Offline OCR (extract text)', support: [false, true] },
-          { feature: 'AI settings (model switching, translation service)', support: [false, true] },
-        ],
-      },
-      {
-        title: 'Advanced features · Standard only',
-        rows: [
-          { feature: 'Screen recording', support: [false, true] },
-          { feature: 'GIF recording', support: [false, true] },
-          { feature: 'QR & barcode recognition', support: [false, true] },
-          { feature: 'Scrolling capture', support: [false, true] },
-        ],
-      },
-    ]}
-    featureHeader="Capability"
-    includedLabel="Included"
-    excludedLabel="Not included"
-    note="Note: the Lite installer is only about 17 MB."
-    footnote="Still in preview — differences between editions are subject to the final release."
-  />
+        {
+          title: 'AI features · Standard only',
+          rows: [
+            { feature: 'AI cutout', support: [false, true] },
+            { feature: 'AI eraser', support: [false, true] },
+            { feature: 'Image translation (online)', support: [false, true] },
+            { feature: 'Offline OCR (extract text)', support: [false, true] },
+            { feature: 'AI settings (model switching, translation service)', support: [false, true] },
+          ],
+        },
+        {
+          title: 'Advanced features · Standard only',
+          rows: [
+            { feature: 'Screen recording', support: [false, true] },
+            { feature: 'GIF recording', support: [false, true] },
+            { feature: 'QR & barcode scanning', support: [false, true] },
+            { feature: 'Scrolling capture', support: [false, true] },
+          ],
+        },
+      ]}
+      featureHeader="Capability"
+      includedLabel="Included"
+      excludedLabel="Not included"
+      footnote="Still in preview — differences between editions are subject to the final release."
+    />
 
-  <DownloadFormats
-    id="download-formats"
-    tagline="Download formats"
-    title="Which file should you download?"
-    subtitle="Same Shotera in every format — they differ only in how they install and update."
-    headers={['Format', 'Install & updates', 'Best for']}
-    recommendLabel="Recommended"
-    rows={[
-      {
-        icon: 'tabler:download',
-        format: 'Installer (.exe)',
-        install: 'Wizard install; updates itself in the app',
-        bestFor: 'Most people',
-        recommended: true,
-      },
-      {
-        icon: 'tabler:file-zip',
-        format: 'Portable (.7z)',
-        install: 'Unzip and run; updates itself in the app',
-        bestFor: 'Carrying it on a USB drive',
-      },
-      {
-        icon: 'tabler:package',
-        format: 'MSI package (.msi)',
-        install: 'Double-click or silent install; updates itself in the app',
-        bestFor: 'Bulk deployment at work',
-      },
-      {
-        icon: 'tabler:brand-windows',
-        format: 'Microsoft Store',
-        install: 'Installs and updates through the Store',
-        bestFor: 'Set-and-forget',
-      },
-    ]}
-  />
+    <DownloadFormats
+      id="download-formats"
+      tagline="Download formats"
+      title="Which file should you download?"
+      subtitle="Same Shotera in every format — they differ only in how they install and update."
+      headers={['Format', 'Install & updates', 'Best for']}
+      recommendLabel="Recommended"
+      rows={[
+        {
+          icon: 'tabler:download',
+          format: 'Installer (.exe)',
+          install: 'Wizard install; updates itself in the app',
+          bestFor: 'Most people',
+          recommended: true,
+        },
+        {
+          icon: 'tabler:file-zip',
+          format: 'Portable (.7z)',
+          install: 'Unzip and run; updates itself in the app',
+          bestFor: 'Carrying it on a USB drive',
+        },
+        {
+          icon: 'tabler:package',
+          format: 'MSI package (.msi)',
+          install: 'Double-click or silent install; updates itself in the app',
+          bestFor: 'Bulk deployment at work',
+        },
+        {
+          icon: 'tabler:brand-windows',
+          format: 'Microsoft Store',
+          install: 'Installs and updates through the Store',
+          bestFor: 'Set-and-forget',
+        },
+      ]}
+    />
+  </div>
 </Layout>

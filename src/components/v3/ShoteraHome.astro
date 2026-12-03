@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import { localizedPath } from '~/i18n/utils';
+import { getHomepageDownloadLinks, getTotalDownloads, RELEASES_URL, STORE_URL } from '~/utils/download';
+import { productBySlug, productHome } from '~/data/studio';
+import { features, heroImage, homeCopy } from './shotera-home-copy';
+
+interface Props {
+  lang: 'en' | 'zh-cn';
+}
+
+const { lang } = Astro.props;
+const t = (key: keyof typeof homeCopy) => homeCopy[key][lang];
+const [{ urls, tag }, total] = await Promise.all([getHomepageDownloadLinks(), getTotalDownloads()]);
+const versions = localizedPath(lang, '/versions');
+const snipArc = productBySlug('sniparc');
+---
+
+<section class="shotera-hero" aria-labelledby="shotera-headline">
+  <aside class="v3-wrap shotera-next shotera-home-next" aria-label="SnipArc">
+    <div class="shotera-next-inner">
+      <img src={snipArc.icon} width="32" height="32" alt="" />
+      <p><strong>SnipArc</strong><span>{t('recommendation')}</span></p>
+      <a href={productHome(lang, snipArc)}>{t('learnSnipArc')}</a>
+    </div>
+  </aside>
+
+  <div class="v3-wrap shotera-hero-grid">
+    <div class="shotera-hero-copy">
+      <p class="shotera-platform"><Icon name="tabler:brand-windows" aria-hidden="true" />{t('platform')}</p>
+      <h1 id="shotera-headline">{t('heading')} <span>{t('accent')}</span></h1>
+      <p class="shotera-lead">{t('intro')}</p>
+      <div class="shotera-actions">
+        <a class="shotera-button" href={urls.setup}>
+          <Icon name="tabler:download" aria-hidden="true" />
+          {t('installer')}
+        </a>
+        <a class="shotera-button is-secondary" href={urls.portable}>{t('portable')}</a>
+      </div>
+      <p class="shotera-download-meta">
+        <strong dir="ltr">{tag}</strong>
+        <span aria-hidden="true">·</span>
+        <span>Windows x64</span>
+        <span aria-hidden="true">·</span>
+        <a href="#features">{t('explore')}</a>
+      </p>
+    </div>
+
+    <figure class="shotera-preview">
+      <div class="shotera-preview-frame">
+        <Image
+          src={heroImage}
+          widths={[500, 760, 1100, 1440]}
+          sizes="(max-width: 760px) calc(100vw - 64px), (max-width: 1260px) 54vw, 655px"
+          format="webp"
+          loading="eager"
+          fetchpriority="high"
+          alt={t('preview')}
+        />
+      </div>
+      <figcaption><Icon name="tabler:screenshot" aria-hidden="true" />{t('preview')}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="v3-wrap shotera-features" id="features" aria-labelledby="shotera-features-title">
+  <header class="shotera-section-head">
+    <h2 id="shotera-features-title">{t('features')}</h2>
+    <p>{t('featureIntro')}</p>
+  </header>
+  <div class="shotera-feature-grid">
+    {
+      features.map((feature) => (
+        <article class="shotera-feature" id={'feature-' + feature.id} data-tone={feature.tone}>
+          <div class="shotera-feature-copy">
+            <span class="shotera-icon">
+              <Icon name={feature.icon} aria-hidden="true" />
+            </span>
+            <h3>{feature.title[lang]}</h3>
+            <p>{feature.summary[lang]}</p>
+            {feature.modes && (
+              <p class="shotera-feature-modes" id="feature-modes">
+                {feature.modes[lang]}
+              </p>
+            )}
+            {feature.tags && (
+              <ul class="shotera-feature-tags">
+                {feature.tags.map((tag) => (
+                  <li>{tag[lang]}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div class="shotera-feature-art">
+            <Image
+              src={feature.image}
+              widths={[420, 650, 900, 1200]}
+              sizes="(max-width: 760px) calc(100vw - 44px), 540px"
+              format="webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<section id="download" class="v3-wrap shotera-download" aria-labelledby="shotera-download-title">
+  <div class="shotera-download-inner">
+    <div>
+      <h2 id="shotera-download-title">{t('getShotera')}</h2>
+      <p>{t('downloadLead')}</p>
+      {
+        total !== null && (
+          <p class="shotera-download-total" title={t('downloadScope')}>
+            <strong data-shotera-downloads>{new Intl.NumberFormat(lang).format(total)}</strong> {t('githubDownloads')}
+          </p>
+        )
+      }
+    </div>
+    <div>
+      <div class="shotera-actions">
+        <a class="shotera-button" href={urls.setup}
+          ><Icon name="tabler:download" aria-hidden="true" />{t('installer')}</a
+        >
+        <a class="shotera-button is-secondary" href={urls.portable}>{t('portable')}</a>
+      </div>
+      <details class="shotera-formats">
+        <summary>{t('otherFormats')}</summary>
+        <ul>
+          <li><a href={versions}>{t('compare')}</a></li>
+          <li><a href={STORE_URL}>{t('store')}</a></li>
+          <li><a href={RELEASES_URL}>{t('allReleases')}</a></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  function refreshDownloadCount() {
+    const count = document.querySelector<HTMLElement>('[data-shotera-downloads]');
+    if (!count || count.dataset.loaded) return;
+    count.dataset.loaded = 'true';
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+
+      fetch('https://api.github.com/repos/mosuzo-studio/Shotera/releases?per_page=100', {
+        headers: { Accept: 'application/vnd.github+json' },
+        signal: AbortSignal.timeout(8000),
+      })
+        .then((response) => (response.ok ? response.json() : []))
+        .then((releases: { assets?: { download_count?: number }[] }[]) => {
+          const total = releases
+            .flatMap((release) => release.assets ?? [])
+            .reduce((sum, asset) => sum + (asset.download_count ?? 0), 0);
+          if (total > 0) count.textContent = new Intl.NumberFormat(document.documentElement.lang).format(total);
+        })
+        .catch(() => undefined);
+    });
+    observer.observe(count);
+  }
+
+  refreshDownloadCount();
+  document.addEventListener('astro:page-load', refreshDownloadCount);
+</script>

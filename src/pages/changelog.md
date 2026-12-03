@@ -3,8 +3,6 @@ title: 'Changelog'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-# Shotera Release Notes - All Versions (English)
-
 **📫 Feedback**
 
 Settings → About → Feedback & suggestions

@@ -1,0 +1,23 @@
+---
+import PageLayout from '~/layouts/PageLayoutV3.astro';
+import ShoteraPageHead from './ShoteraPageHead.astro';
+import { localizedPath } from '~/i18n/utils';
+
+interface Props {
+  lang: 'en' | 'zh-cn';
+}
+
+const { lang } = Astro.props;
+const zh = lang === 'zh-cn';
+const title = zh ? '找不到这个页面' : 'Page not found';
+const description = zh
+  ? '链接可能已失效。你可以从首页继续浏览。'
+  : 'The link may be out of date. You can continue from the homepage.';
+---
+
+<PageLayout metadata={{ title }} lang={lang}>
+  <ShoteraPageHead title={title} description={description} />
+  <div class="v3-wrap shotera-page-body">
+    <a class="shotera-button" href={localizedPath(lang, '/')}>{zh ? '返回首页' : 'Back to homepage'}</a>
+  </div>
+</PageLayout>

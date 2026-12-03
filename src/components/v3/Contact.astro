@@ -5,6 +5,7 @@ import { Icon } from 'astro-icon/components';
 import { localizedPagePath } from '~/i18n/utils';
 import type { Lang } from '~/i18n/utils';
 import { getV3Copy } from './copy-intl';
+import ShoteraPageHead from './ShoteraPageHead.astro';
 
 import xiaohongshuLogo from '~/assets/images/brand-xiaohongshu.png';
 
@@ -14,6 +15,16 @@ export interface Props {
 
 const { lang } = Astro.props;
 const c = getV3Copy(lang);
+const refreshed = lang === 'en' || lang === 'zh-cn';
+const qqChannel = {
+  key: 'qq',
+  name: lang === 'zh-cn' ? 'QQ 交流群' : 'QQ community group',
+  handle: '418103279',
+  note: lang === 'zh-cn' ? '交流使用经验与功能建议。' : 'Discuss how you use Shotera and share suggestions.',
+  icon: 'tabler:messages',
+  href: 'https://qm.qq.com/q/ff0xkauRdm',
+  tint: '#cbece2',
+};
 const faqHref = localizedPagePath(lang, '/faq');
 
 // Marks that are not in the tabler set ship their own artwork instead.
@@ -42,13 +53,18 @@ const mailHref = (href: string) => {
 };
 ---
 
-<section class="v3-section v3-contact">
+{refreshed && <ShoteraPageHead title={c.contact.title} description={c.contact.lead} />}
+<section class:list={['v3-contact', refreshed ? 'shotera-page-body' : 'v3-section']}>
   <div class="v3-wrap">
-    <div class="v3-contact-head">
-      <div class="v3-eyebrow">{c.contact.eyebrow}</div>
-      <h1 class="v3-h1">{c.contact.title}</h1>
-      <p class="v3-lead">{c.contact.lead}</p>
-    </div>
+    {
+      !refreshed && (
+        <div class="v3-contact-head">
+          <div class="v3-eyebrow">{c.contact.eyebrow}</div>
+          <h1 class="v3-h1">{c.contact.title}</h1>
+          <p class="v3-lead">{c.contact.lead}</p>
+        </div>
+      )
+    }
 
     {
       c.contact.groups.map((group) => (
@@ -58,7 +74,7 @@ const mailHref = (href: string) => {
             <p>{group.note}</p>
           </div>
           <div class="v3-chgrid">
-            {group.channels.map((channel) => {
+            {(refreshed && group.key === 'talk' ? [...group.channels, qqChannel] : group.channels).map((channel) => {
               const shot = brandShots[channel.key];
               const chip = shot ? (
                 <span class="v3-chicon is-logo">
